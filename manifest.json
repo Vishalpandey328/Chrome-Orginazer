@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Chrome Tab Manager Pro",
+  "version": "2.0.0",
+  "description": "Search, organize, protect, save, and clean duplicate tabs across Chrome windows.",
+  "permissions": [
+    "tabs",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Chrome Tab Manager"
+  }
+}

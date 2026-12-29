@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tab Control | Chrome Workspace</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">TC</div>
+      <div><strong>TAB CONTROL</strong><small>CHROME WORKSPACE</small></div>
+    </div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav-item active" id="navOverview"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg> Overview <span class="nav-dot"></span></button>
+    <button class="nav-item" id="showDuplicates"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg> Duplicate links <span class="nav-badge" id="sideDupCount">0</span></button>
+    <button class="nav-item" id="navSheets"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg> Google Sheets</button>
+    <button class="nav-item" id="navProtected"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg> Protected tabs</button>
+    <div class="side-label">CATEGORIES</div>
+    <div id="chips" class="chips" role="group" aria-label="Filter by category"></div>
+    <div class="side-label">PREFERENCES</div>
+    <button class="nav-item" id="openSettings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M14 5v4M4 17h2M10 17h10M6 15v4"/></svg> Settings <span class="nav-dot"></span></button>
+    <div class="sidebar-bottom">
+      <div class="system-card"><span class="live-dot"></span><span><strong>Local scan engine</strong><small>Runs inside your browser</small></span></div>
+      <small class="sidebar-foot">TAB CONTROL PRO · PRIVATE BY DESIGN</small>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="breadcrumb">Workspace <span>/</span> Overview</div><h1>Tab intelligence</h1><p class="subtitle">Audit, navigate and organize every open Chrome tab.</p></div>
+      <div class="top-actions">
+        <button id="refresh" class="btn btn-quiet"><span>↻</span> Refresh scan</button>
+        <button id="saveSession" class="btn btn-quiet">Save session</button>
+        <button id="restoreSession" class="btn btn-quiet">Restore</button>
+        <button id="export" class="btn btn-primary">Export CSV <span>↓</span></button>
+      </div>
+    </header>
+    <section class="kpi-grid">
+      <article class="kpi"><div class="kpi-top"><span>Total open tabs</span><span class="kpi-icon blue">▤</span></div><strong id="total">0</strong><small><span class="kpi-live"></span> Across all Chrome windows</small></article>
+      <article class="kpi"><div class="kpi-top"><span>Duplicate groups</span><span class="kpi-icon amber">⧉</span></div><strong id="dups">0</strong><small>Repeated exact links detected</small></article>
+      <article class="kpi"><div class="kpi-top"><span>Protected tabs</span><span class="kpi-icon violet">▣</span></div><strong id="protected">0</strong><small>Excluded from safe cleanup</small></article>
+      <article class="kpi"><div class="kpi-top"><span>Chrome windows</span><span class="kpi-icon teal">▥</span></div><strong id="windows">0</strong><small>Currently scanned windows</small></article>
+    </section>
+    <section class="duplicate-panel">
+      <div class="dup-main">
+        <div class="panel-kicker"><span class="pulse"></span> DUPLICATE LINK ANALYSIS</div>
+        <h2>Clean up repeated links.<br><em>Keep your workspace focused.</em></h2>
+        <p>Exact URL matches are collected into reviewable groups. Jump to a copy, protect a link, or safely close extras after confirmation.</p>
+        <div class="dup-actions"><button id="dupReview" class="btn btn-primary">Review duplicate groups <span>→</span></button></div>
+      </div>
+      <div class="dup-summary">
+        <div class="summary-row"><span>Duplicate groups</span><strong id="dupGroupsLive">0</strong></div>
+        <div class="summary-row"><span>Extra copies</span><strong id="dupCopiesLive">0</strong></div>
+        <div class="summary-row"><span>Unique links</span><strong id="uniqueLinksLive">0</strong></div>
+        <div class="summary-row"><span>Google Sheets tabs</span><strong id="sheets">0</strong></div>
+      </div>
+    </section>
+    <section class="control-panel">
+      <div class="section-heading"><div><h2>Tab inventory</h2><p>Search and filter the live scan before taking action.</p></div><div class="scan-status"><span class="live-dot"></span><span id="status">Scanning tabs…</span></div></div>
+      <div class="filters">
+        <div class="searchbox"><span>⌕</span><input id="search" placeholder="Search title, URL, domain or window…" /></div>
+        <select id="view" aria-label="Filter tabs"><option value="all">All tabs</option><option value="sheets">Google Sheets only</option><option value="duplicates">Duplicates only</option><option value="protected">Protected only</option></select>
+        <select id="sort" aria-label="Sort tabs"><option value="title">Title A–Z</option><option value="domain">Domain</option><option value="window">Chrome window</option><option value="duplicates">Duplicate count</option></select>
+        <select id="layout" aria-label="Display layout"><option value="grouped">Group identical URLs</option><option value="individual">Show individual tabs</option></select>
+      </div>
+      <div class="bulk-actions">
+        <span class="bulk-label">ACTIONS</span>
+        <button id="closeDuplicates" class="btn btn-danger">Close duplicate copies</button>
+        <button id="protectVisible" class="btn btn-outline">Protect visible tabs</button>
+        <button id="unprotectAll" class="btn btn-outline">Clear protection</button>
+      </div>
+      <div class="inventory-labels"><span>LINK / TAB</span><span>URL</span><span>LOCATION</span><span>CONTROLS</span></div>
+      <div id="results"></div>
+    </section>
+    <footer><span>Tab Control Pro</span><span>Protected tabs are skipped during duplicate cleanup · No tabs are closed without confirmation</span></footer>
+  </main>
+</div>
+<div class="settings-backdrop" id="settingsBackdrop" hidden>
+  <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="settings-head"><div><span class="panel-kicker">WORKSPACE CONTROLS</span><h2 id="settingsTitle">Organization settings</h2><p>Manual organization actions are kept here to prevent accidental clicks.</p></div><button id="closeSettings" class="btn btn-quiet settings-close" aria-label="Close settings">✕</button></header>
+    <div class="settings-warning"><span>⚠</span><div><strong>These actions move tabs between Chrome windows.</strong><small>Your tabs are not closed, but their current window arrangement will change. Confirm before running.</small></div></div>
+    <div class="setting-action"><div><strong>Group by website</strong><p>Move scanned tabs into one window, arranged by website domain.</p></div><button id="settingsGroupDomain" class="btn btn-outline">Run action</button></div>
+    <div class="setting-action"><div><strong>Smart window organizer</strong><p>Create windows for multi-tab website categories and combine single-tab websites in one shared window.</p></div><button id="settingsOrganizeCategories" class="btn btn-primary">Run action</button></div>
+    <div class="setting-action"><div><strong>Arrange duplicate copies side-by-side</strong><p>Move exact duplicate URL copies next to their matching tab. Unique tabs are left alone.</p></div><button id="settingsMoveDuplicates" class="btn btn-outline">Run action</button></div>
+    <div class="settings-foot"><span class="live-dot"></span> Actions still show a confirmation prompt before changing tab layout.</div>
+  </section>
+</div>
+<script src="dashboard.js"></script>
+</body>
+</html>
