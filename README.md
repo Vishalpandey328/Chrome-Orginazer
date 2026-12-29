@@ -1,65 +1,84 @@
-# Chrome Tab Manager — V6 Organization Settings
+# 🗂️ Tab Control
 
-A Chrome extension dashboard to review, manage, organize, and safely clean up your open tabs.
+![Tab Control banner](images/banner.svg)
 
-## Features
+A free browser extension that helps you find, organize, protect and clean up your open tabs from one dashboard.
 
-- View open tabs and duplicate-tab groups in a dashboard.
-- Search, filter, and sort tab lists.
-- Review dashboard KPIs and duplicate groups.
-- Protect tabs from cleanup actions.
-- Close duplicate tabs while keeping the selected/original tab.
-- Export tab information to CSV.
-- Save and restore a tab session.
-- Organize tabs by website/domain.
-- Smart window organizer:
-  - Creates separate windows for website categories with multiple tabs.
-  - Combines single-tab categories into one shared window to avoid creating many small windows.
-- Arrange duplicate copies side-by-side in separate windows.
+## 🖼️ Preview
 
-## Important safety note
+![Dashboard with sample tabs](images/dashboard.png)
 
-The organization actions can move tabs between Chrome windows and change your current layout. They are intentionally placed inside **Settings** and require confirmation before running.
+*Shown with sample tabs.*
 
-## Install the extension
+## ✨ Features
 
-1. Download and extract `Chrome_Tab_Manager_V6_Organization_Settings.zip`.
-2. Open Google Chrome and go to `chrome://extensions/`.
-3. Turn on **Developer mode** (top-right).
-4. Click **Load unpacked**.
-5. Select the extracted `Chrome_Tab_Manager_V6_Organization_Settings` folder — the folder containing `manifest.json`.
-6. Open the extension dashboard and review the available features.
+- 📊 **Dashboard:** totals for open tabs, duplicate links, protected tabs and windows.
+- 🏷️ **Automatic categories:** Google Sheets, Docs, Slides, Forms and Drive, PDF files, Gmail, YouTube, GitHub, LinkedIn, ChatGPT and Google Colab. Any other site with 2 or more tabs gets its own category; the rest are under "Other links".
+- 🔍 **Search, filter and sort** your tabs, grouped by identical address or listed one by one.
+- 🧹 **Duplicate cleanup:** closes extra copies after you confirm.
+- 🛡️ **Protected tabs:** skipped during duplicate cleanup.
+- 💾 **Sessions:** save your open tab addresses and restore them later.
+- 📤 **CSV export** of your tab list.
+- 🪟 **Window organizer** (under Settings): group tabs by website or category, or place duplicates together.
 
-## Using the organization tools
+## 📈 How it works
 
-1. Open the extension dashboard.
-2. Click **Settings**.
-3. Choose one of the organization actions:
-   - **Group by website**
-   - **Smart window organizer**
-   - **Arrange duplicate copies side-by-side**
-4. Read the confirmation prompt carefully and proceed only if you want Chrome to rearrange tabs/windows.
+```mermaid
+flowchart TD
+    A([🖱️ Click the extension icon]) --> B[📊 Dashboard opens]
+    B --> C[🔍 Scan open tabs]
+    C --> D[🏷️ Sort into categories]
+    C --> E[⧉ Find duplicate links]
+    D --> F[👀 Open, protect or close tabs]
+    E --> G{✅ Confirm cleanup?}
+    G -- Yes --> H[🧹 Close extra copies, skip protected tabs]
+    G -- No --> I[Keep all tabs]
+```
 
-## Before you start
+## 🚀 Installation
 
-- Save important work in your open tabs.
-- If you have a carefully arranged Chrome session, save/backup your session or keep a copy of your previous extension version before trying organization actions.
-- Chrome may behave differently with pinned tabs, browser-managed pages, or tabs that cannot be moved.
+```mermaid
+flowchart TD
+    A([📥 Download the ZIP]) --> B[📂 Unzip it]
+    B --> C[🌐 Open chrome://extensions]
+    C --> D[🛠️ Turn on Developer mode]
+    D --> E[➕ Click Load unpacked]
+    E --> F[📁 Select the folder with manifest.json]
+    F --> G([🎉 Ready to use])
+```
 
-## Project files
+To list PDF files stored on your computer, you may need to turn on **Allow access to file URLs** in the extension's details.
 
-- `manifest.json` — Chrome extension configuration and permissions.
-- `background.js` — extension background logic.
-- `dashboard.html` — dashboard structure.
-- `dashboard.js` — dashboard behavior and tab-management actions.
-- `style.css` — dashboard styling.
+## 🖱️ How to use
 
-## Troubleshooting
+```mermaid
+flowchart TD
+    A([🧩 Click the extension icon]) --> B{🤔 What do you want?}
+    B -- Find a tab --> C[🔍 Search or pick a category] --> D[👀 Click Open]
+    B -- Keep a tab safe --> E[🛡️ Click Protect]
+    B -- Remove duplicates --> F[🧹 Close duplicate copies] --> G[✅ Confirm]
+    B -- Save for later --> H[💾 Save session] --> I[♻️ Restore]
+```
 
-- If Chrome does not load the extension, confirm that Developer mode is enabled and that you selected the folder containing `manifest.json`.
-- After updating files, return to `chrome://extensions/` and click the extension's **Reload** button.
-- If the dashboard does not reflect current tabs, refresh/reopen the dashboard and check that Chrome permissions are granted.
+> 💡 **Tip:** click **Save session** before a big cleanup. Saving again replaces the earlier session.
 
-## Disclaimer
+## 🔒 Privacy
 
-This is a locally loaded Chrome extension. Tab/window organization actions modify your live browser layout. Review confirmation prompts before running them.
+The extension reads the titles and addresses of your open tabs to build the dashboard. Protected addresses and your saved session are stored in your browser. The code sends no tab data to any server.
+
+## 🔑 Permissions
+
+| Permission | Why it is needed |
+|---|---|
+| `tabs` | Read, open, move and close tabs |
+| `storage` | Remember protected tabs and the saved session |
+
+## 📁 Project files
+
+| File | Purpose |
+|---|---|
+| `manifest.json` | Extension settings |
+| `background.js` | Opens the dashboard when the icon is clicked |
+| `dashboard.html` | Dashboard layout |
+| `style.css` | Design |
+| `dashboard.js` | Features and logic |

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" font-family="Segoe UI,Arial,sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a37b8"/><stop offset=".6" stop-color="#2b2774"/><stop offset="1" stop-color="#165a75"/></linearGradient></defs>
+<rect width="1200" height="300" rx="24" fill="url(#g)"/>
+<path d="M70 70h150q14 0 14 14v12H70z" fill="#4cc9f0"/><path d="M240 76h130q14 0 14 14v6H240z" fill="#ffc457"/><path d="M390 76h130q14 0 14 14v6H390z" fill="#43e0b0"/>
+<text x="70" y="175" font-size="64" font-weight="800" fill="#fff">Tab Control</text>
+<text x="70" y="225" font-size="26" fill="#dcd9ff">Organize, protect and clean up your open tabs</text>
+</svg>
