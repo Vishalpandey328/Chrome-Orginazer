@@ -1,36 +1,5 @@
 let tabsData = [];
 let protectedUrls = new Set();
-let activeType = "all";
-let visibleItems = [];
-const closedSections = new Set();
-
-const isPdf = (url, title = "") => {
-  try { return /\.pdf$/i.test(new URL(url).pathname) || /\.pdf($| - )/i.test(title); } catch { return false; }
-};
-const TYPE_RULES = [
-  ["Google Sheets", /^https:\/\/docs\.google\.com\/spreadsheets\//i],
-  ["Google Docs", /^https:\/\/docs\.google\.com\/document\//i],
-  ["Google Slides", /^https:\/\/docs\.google\.com\/presentation\//i],
-  ["Google Forms", /^https:\/\/docs\.google\.com\/forms\//i],
-  ["Google Drive", /^https:\/\/drive\.google\.com\//i],
-  ["Gmail", /^https:\/\/mail\.google\.com\//i],
-  ["Google Colab", /^https:\/\/colab\.research\.google\.com\//i],
-  ["YouTube", /^https?:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//i],
-  ["GitHub", /^https?:\/\/([\w-]+\.)?github\.com\//i],
-  ["LinkedIn", /^https?:\/\/([\w-]+\.)?linkedin\.com\//i],
-  ["ChatGPT", /^https?:\/\/(chatgpt\.com|chat\.openai\.com)\//i]
-];
-function knownType(url, title) {
-  if (isPdf(url, title)) return "PDF files";
-  const rule = TYPE_RULES.find(([, pattern]) => pattern.test(url));
-  return rule ? rule[0] : null;
-}
-// Unlisted websites get their own category once 2 or more of their tabs are open.
-function assignTypes() {
-  const counts = new Map();
-  for (const t of tabsData) if (!knownType(t.url, t.title)) counts.set(t.domain, (counts.get(t.domain) || 0) + 1);
-  for (const t of tabsData) t.type = knownType(t.url, t.title) || (counts.get(t.domain) > 1 ? t.domain : "Other links");
-}
 
 const $ = id => document.getElementById(id);
 const isSheet = url => /^https:\/\/docs\.google\.com\/spreadsheets\//i.test(url);
@@ -55,19 +24,18 @@ async function load() {
     chrome.storage.local.get(["protectedUrls"])
   ]);
   protectedUrls = new Set(saved.protectedUrls || []);
-  tabsData = tabs.filter(t => t.url && (/^https?:/i.test(t.url) || (/^file:/i.test(t.url) && isPdf(t.url)))).map(t => ({
+  tabsData = tabs.filter(t => t.url && /^https?:/i.test(t.url)).map(t => ({
     id:t.id, windowId:t.windowId, index:t.index, title:t.title || "(Untitled)",
     url:t.url, key:canonical(t.url), domain:domain(t.url), sheet:isSheet(t.url),
     protected:protectedUrls.has(canonical(t.url))
   }));
-  assignTypes();
   render();
   $("status").textContent = `Loaded ${tabsData.length} tabs from ${new Set(tabsData.map(t=>t.windowId)).size} windows.`;
 }
 function groups() {
   const m = new Map();
   for (const t of tabsData) {
-    if (!m.has(t.key)) m.set(t.key,{key:t.key,title:t.title,url:t.url,domain:t.domain,sheet:t.sheet,type:t.type,tabs:[]});
+    if (!m.has(t.key)) m.set(t.key,{key:t.key,title:t.title,url:t.url,domain:t.domain,sheet:t.sheet,tabs:[]});
     m.get(t.key).tabs.push(t);
   }
   return [...m.values()];
@@ -96,18 +64,6 @@ function render() {
     if ($("view").value==="protected") return g.tabs.some(t=>t.protected);
     return true;
   });
-  // Chips count what the search and view filters leave; clicking one narrows the list.
-  const typeCounts = new Map();
-  for (const g of items) typeCounts.set(g.type, (typeCounts.get(g.type) || 0) + g.tabs.length);
-  if (activeType !== "all" && !typeCounts.has(activeType)) activeType = "all";
-  const rank = name => name === "Other links" ? 1 : 0;
-  const types = [...typeCounts].sort((a,b)=>rank(a[0])-rank(b[0]) || b[1]-a[1] || a[0].localeCompare(b[0]));
-  $("chips").innerHTML = types.map(([name,count])=>`<button class="nav-item${name===activeType?" active":""}" data-type="${esc(name)}" aria-pressed="${name===activeType}">${esc(name)} <span class="nav-badge">${count}</span></button>`).join("");
-  $("chips").querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{activeType=b.dataset.type;render();$("results").scrollIntoView({behavior:"smooth",block:"start"});});
-  if (activeType !== "all") items = items.filter(g=>g.type===activeType);
-  visibleItems = items;
-  $("navOverview").classList.toggle("active", activeType === "all");
-
   const s = $("sort").value;
   if(s==="title") items.sort((a,b)=>a.title.localeCompare(b.title));
   if(s==="domain") items.sort((a,b)=>a.domain.localeCompare(b.domain));
@@ -116,17 +72,6 @@ function render() {
 
   $("results").innerHTML = "";
   if(!items.length){$("results").innerHTML='<div class="empty">No tabs match your search.</div>';return;}
-  const sections = new Map();
-  for (const [name,count] of types) {
-    if (activeType !== "all" && name !== activeType) continue;
-    const section = document.createElement("details");
-    section.className = "category";
-    section.open = !closedSections.has(name);
-    section.innerHTML = `<summary>${esc(name)} <span class="pill">${count} tab${count===1?"":"s"}</span></summary>`;
-    section.ontoggle = () => section.open ? closedSections.delete(name) : closedSections.add(name);
-    sections.set(name, section);
-    $("results").appendChild(section);
-  }
   for(const g of items){
     const wrap=document.createElement("section");wrap.className="group"+(g.tabs.length>1?" duplicate-group":" unique-group");
     const head=document.createElement("div");head.className="group-head";
@@ -137,7 +82,7 @@ function render() {
       row.innerHTML=`<div>${t.protected?"🔒":"📄"}</div><div class="tab-title">${esc(t.title)}</div><div class="url">${esc(t.url)}</div><div class="meta">Window ${t.windowId}<br>Tab ${t.index+1}</div><div class="actions"><button class="open" data-open="${t.id}">Open</button><button class="protect" data-protect="${t.id}">${t.protected?"Unprotect":"Protect"}</button><button class="close" data-close="${t.id}">Close</button></div>`;
       wrap.appendChild(row);
     }
-    sections.get(g.type).appendChild(wrap);
+    $("results").appendChild(wrap);
   }
   $("results").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>chrome.tabs.update(Number(b.dataset.open),{active:true}));
   $("results").querySelectorAll("[data-protect]").forEach(b=>b.onclick=async()=>{
@@ -186,8 +131,6 @@ async function groupByDomain() {
 }
 
 function category(url) {
-  const known = knownType(url);
-  if (known && known.startsWith("Google ")) return known;
   const host = domain(url).toLowerCase();
   if (host.includes("youtube.com") || host === "youtu.be") return "YouTube";
   if (host.includes("scaler.com")) return "Scaler";
@@ -264,7 +207,8 @@ async function organizeCategories() {
 }
 
 async function protectVisible(){
-  visibleItems.flatMap(g=>g.tabs).forEach(t=>protectedUrls.add(t.key));
+  const q=$("search").value.toLowerCase();
+  tabsData.filter(t=>`${t.title} ${t.url} ${t.domain}`.toLowerCase().includes(q)).forEach(t=>protectedUrls.add(t.key));
   await chrome.storage.local.set({protectedUrls:[...protectedUrls]});await load();
 }
 async function saveSession(){
@@ -280,8 +224,8 @@ async function restoreSession(){
   $("status").textContent=`Restored ${saved.length} saved tabs.`;
 }
 function exportCSV(){
-  const rows=[["Title","URL","Domain","Window ID","Tab Index","Google Sheet","Protected","Duplicate Count","Category"]];
-  for(const g of groups())for(const t of g.tabs)rows.push([t.title,t.url,t.domain,t.windowId,t.index,t.sheet?"Yes":"No",t.protected?"Yes":"No",g.tabs.length,t.type]);
+  const rows=[["Title","URL","Domain","Window ID","Tab Index","Google Sheet","Protected","Duplicate Count"]];
+  for(const g of groups())for(const t of g.tabs)rows.push([t.title,t.url,t.domain,t.windowId,t.index,t.sheet?"Yes":"No",t.protected?"Yes":"No",g.tabs.length]);
   const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Chrome_Tab_Manager.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -289,14 +233,14 @@ function exportCSV(){
 $("refresh").onclick=load;$("saveSession").onclick=saveSession;$("restoreSession").onclick=restoreSession;$("export").onclick=exportCSV;
 $("closeDuplicates").onclick=closeDuplicates;
 $("protectVisible").onclick=protectVisible;$("unprotectAll").onclick=async()=>{if(confirm("Remove protection from all tabs?")){protectedUrls.clear();await chrome.storage.local.set({protectedUrls:[]});await load();}};
-$("showDuplicates").onclick=()=>{activeType="all";$("view").value="duplicates";render();};
+$("showDuplicates").onclick=()=>{$("view").value="duplicates";render();};
 $("search").oninput=render;$("view").onchange=render;$("sort").onchange=render;$("layout").onchange=render;
 load();
 // Dashboard navigation shortcuts
-if ($("dupReview")) $("dupReview").onclick = () => { activeType="all"; $("view").value="duplicates"; render(); $("results").scrollIntoView({behavior:"smooth",block:"start"}); };
-if ($("navOverview")) $("navOverview").onclick = () => { activeType="all"; $("view").value="all"; $("search").value=""; render(); window.scrollTo({top:0,behavior:"smooth"}); };
-if ($("navSheets")) $("navSheets").onclick = () => { activeType="all"; $("view").value="sheets"; render(); $("results").scrollIntoView({behavior:"smooth",block:"start"}); };
-if ($("navProtected")) $("navProtected").onclick = () => { activeType="all"; $("view").value="protected"; render(); $("results").scrollIntoView({behavior:"smooth",block:"start"}); };
+if ($("dupReview")) $("dupReview").onclick = () => { $("view").value="duplicates"; render(); $("results").scrollIntoView({behavior:"smooth",block:"start"}); };
+if ($("navOverview")) $("navOverview").onclick = () => { $("view").value="all"; $("search").value=""; render(); window.scrollTo({top:0,behavior:"smooth"}); };
+if ($("navSheets")) $("navSheets").onclick = () => { $("view").value="sheets"; render(); $("results").scrollIntoView({behavior:"smooth",block:"start"}); };
+if ($("navProtected")) $("navProtected").onclick = () => { $("view").value="protected"; render(); $("results").scrollIntoView({behavior:"smooth",block:"start"}); };
 
 // Organization actions are intentionally tucked into Settings to prevent accidental layout changes.
 const settingsBackdrop = $("settingsBackdrop");
